@@ -1,5 +1,7 @@
 import { categories } from './categories.model.js';
 
+import { products } from '../products/products.model.js';
+
 import { localizationService } from '../localization/localization.service.js';
 import { DEFAULT_LOCALE } from '../localization/localization.config.js';
 
@@ -191,6 +193,10 @@ class CategoriesService {
 
         if(await this.hasChildren(id)) {
             throw new ConflictError('categoryHasChildren');
+        }
+
+        if (await products.exists({ categoryId: id })) {
+            throw new ConflictError('categoryHasProducts');
         }
 
         await category.deleteOne();
