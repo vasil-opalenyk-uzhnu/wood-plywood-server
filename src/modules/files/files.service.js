@@ -46,7 +46,7 @@ class FilesService {
     }
 
     async add(source, ownerId) {
-        if (await this.countUnattached(ownerId) >= 3) {
+        if (await this.countUnattached(ownerId) >= 6) {
             throw new TooManyRequestsError('tooManyUnattachedFiles');
         }
 
