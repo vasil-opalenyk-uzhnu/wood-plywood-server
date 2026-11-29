@@ -9,6 +9,7 @@ import categoriesRouter from './modules/categories/categories.router.js';
 import categoriesAdminRouter from './modules/categories/categories.admin.router.js';
 import productsRouter from './modules/products/products.router.js';
 import productsAdminRouter from './modules/products/products.admin.router.js';
+import cartsRouter from './modules/carts/carts.router.js';
 
 const router = Router();
 
@@ -23,5 +24,7 @@ router.use('/categories', categoriesRouter);
 
 router.use('/admin/products', productsAdminRouter);
 router.use('/products', productsRouter);
+
+router.use('/carts', cartsRouter);
 
 export default router;
