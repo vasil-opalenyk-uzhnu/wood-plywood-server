@@ -3,17 +3,22 @@ import { matchedData } from 'express-validator';
 import { productsService } from './products.service.js';
 
 import { toProductResponse, toProductAdminResponse } from '../../common/dto/productResponce.dto.js';
+import { toCategoryResponse } from '../../common/dto/categoryResponse.dto.js';
 
 const body = (req) => matchedData(req, { locations: ['body'] });
 const queryParams = (req) => matchedData(req, { locations: ['query'] });
 const params = (req) => matchedData(req, { locations: ['params'] });
 
-const toPage = ({ items, page, limit, total, totalPages }, toResponse) => ({
+const toPage = ({ items, page, limit, total, totalPages, facets }, toResponse) => ({
     items: items.map(toResponse),
     page,
     limit,
     total,
     totalPages,
+    facets: {
+        ...facets,
+        categories: facets?.categories?.map(toCategoryResponse)
+    },
 });
 
 class ProductsController {
