@@ -1,6 +1,6 @@
 import { products } from "./products.model.js";
 
-import { hryvniasToKopecks } from './utils/price.js';
+import { hryvniasToKopecks, kopecksToHryvnias } from './utils/price.js';
 
 import { categoriesService } from '../categories/categories.service.js';
 import { filesService } from '../files/files.service.js';
@@ -101,12 +101,13 @@ class ProductsService {
         const direction = order === 'asc' ? 1 : -1;
         const sort = { [SORT_FIELDS[sortBy]]: direction, _id: direction };
 
-        const [items, total] = await Promise.all([
+        const [items, total, facets] = await Promise.all([
             products.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).populate('images'),
             products.countDocuments(filter),
+            this.getFacets(filter),
         ])
 
-        return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+        return { items, page, limit, total, facets, totalPages: Math.ceil(total / limit) };
     }
 
     async create(createProductDto, userId) {
@@ -244,6 +245,58 @@ class ProductsService {
         if (files.some((file) => file.type !== FilesType.image)) {
             throw new BadRequestError('invalidFileType');
         }
+    }
+
+    async getFacets(filter) {
+        const facetFilter = { ...filter };
+        delete facetFilter.price;
+
+        const categoryFilter = { ...facetFilter };
+        delete categoryFilter.categoryId;
+
+        const [price, categories] = await Promise.all([
+            products.aggregate([
+                { $match: facetFilter },
+                {
+                    $group: {
+                        _id: null,
+                        min: { $min: '$price' },
+                        max: { $max: '$price' },
+                    },
+                },
+            ]),
+
+            products.aggregate([
+                { $match: categoryFilter },
+                {
+                    $group: {
+                        _id: '$categoryId',
+                    },
+                },
+                {
+                    $lookup: {
+                        from: 'categories',
+                        localField: '_id',
+                        foreignField: '_id',
+                        as: 'category',
+                    },
+                },
+                { $unwind: '$category' },
+                {
+                    $replaceRoot: {
+                        newRoot: '$category',
+                    },
+                },
+            ]),
+        ]);
+
+        return {
+            price: price[0]
+                ? { min: price[0].min, max: price[0].max }
+                : { min: null, max: null },
+
+            categories,
+        };
     }
 
     async detachFiles(ids) {
