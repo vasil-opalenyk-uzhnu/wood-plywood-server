@@ -2,7 +2,7 @@ import { matchedData } from 'express-validator';
 
 import { productsService } from './products.service.js';
 
-import { toProductResponse, toProductAdminResponse } from '../../common/dto/productResponce.dto.js';
+import { toProductResponse, toProductSingleResponse, toProductAdminResponse } from '../../common/dto/productResponce.dto.js';
 import { toCategoryResponse } from '../../common/dto/categoryResponse.dto.js';
 
 const body = (req) => matchedData(req, { locations: ['body'] });
@@ -33,7 +33,7 @@ class ProductsController {
         const { slug } = params(req);
         const product = await productsService.getBySlug(slug);
 
-        return res.json({ product: toProductResponse(product, req.locale) });
+        return res.json({ product: toProductSingleResponse(product, req.locale) });
     }
 
     // -- admin --

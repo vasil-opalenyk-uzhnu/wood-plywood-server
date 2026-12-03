@@ -251,10 +251,7 @@ class ProductsService {
         const facetFilter = { ...filter };
         delete facetFilter.price;
 
-        const categoryFilter = { ...facetFilter };
-        delete categoryFilter.categoryId;
-
-        const [price, categories] = await Promise.all([
+        const [price] = await Promise.all([
             products.aggregate([
                 { $match: facetFilter },
                 {
@@ -265,37 +262,12 @@ class ProductsService {
                     },
                 },
             ]),
-
-            products.aggregate([
-                { $match: categoryFilter },
-                {
-                    $group: {
-                        _id: '$categoryId',
-                    },
-                },
-                {
-                    $lookup: {
-                        from: 'categories',
-                        localField: '_id',
-                        foreignField: '_id',
-                        as: 'category',
-                    },
-                },
-                { $unwind: '$category' },
-                {
-                    $replaceRoot: {
-                        newRoot: '$category',
-                    },
-                },
-            ]),
         ]);
 
         return {
             price: price[0]
                 ? { min: price[0].min, max: price[0].max }
-                : { min: null, max: null },
-
-            categories,
+                : { min: undefined, max: undefined },
         };
     }
 

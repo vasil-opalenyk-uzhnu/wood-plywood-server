@@ -19,14 +19,28 @@ const baseResponse = (product) => ({
     categoryId: String(product.categoryId),
     price: kopecksToHryvnias(product.price),
     stock: product.stock,
-    images: toImages(product),
     ratingAverage: product.ratingAverage,
     reviewsCount: product.reviewsCount,
     createdAt: product.createdAt,
 });
 
 export const toProductResponse = (product, locale) => {
+    if(!product) return null;
+
+    const images = toImages(product);
+
+    return {
+        ...baseResponse(product),
+        title: localizationService.pick(product.title, locale),
+        description: localizationService.pick(product.description, locale),
+        image: images[0] ? images[0] : null,
+    }
+}
+
+export const toProductSingleResponse = (product, locale) => {
     if (!product) return null;
+
+    const images = toImages(product);
 
     return {
         ...baseResponse(product),
@@ -36,6 +50,7 @@ export const toProductResponse = (product, locale) => {
             label: localizationService.pick(specification.label, locale),
             value: localizationService.pick(specification.value, locale),
         })),
+        images: images,
     };
 };
 
