@@ -33,14 +33,14 @@ class ProductsController {
 
     async getBySlug(req, res) {
         const { slug } = params(req);
-        const [product, categoriesTree] = await Promise.all([
-            productsService.getBySlug(slug),
-            categoriesService.getTree(req.locale),
-        ]);
+        const product = await productsService.getBySlug(slug);
+        const category = await categoriesService.getSubtree(product.categoryId, req.locale);
 
         return res.json({
-            product: toProductSingleResponse(product, req.locale),
-            categories: categoriesTree.map((node) => toCategoryResponse(node, req.locale)),
+            product: {
+                ...toProductSingleResponse(product, req.locale),
+                category: toCategoryResponse(category, req.locale),
+            },
         });
     }
 
