@@ -138,10 +138,10 @@ class ProductsService {
                 specifications: createProductDto.specifications ?? [],
             });
         }catch(e) {
-            if (!ids.length) return;
-            
-            await filesService.release(ids, userId)
-                .catch((err) => console.error('Files release failed:', ids, err.message));
+            if (images.length) {
+                await filesService.release(images, userId)
+                    .catch((err) => console.error('Files release failed:', images, err.message));
+            }
 
             throw e;
         }
@@ -208,11 +208,11 @@ class ProductsService {
         try {
             await product.save();
         } catch (err) {
-            if (!ids.length) return;
-            
-            await filesService.release(ids, userId)
-                .catch((err) => console.error('Files release failed:', ids, err.message));
-                
+            if (added.length) {
+                await filesService.release(added, userId)
+                    .catch((releaseErr) => console.error('Files release failed:', added, releaseErr.message));
+            }
+
             throw err;
         }
 

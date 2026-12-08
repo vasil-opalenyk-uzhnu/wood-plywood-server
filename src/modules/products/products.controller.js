@@ -2,6 +2,8 @@ import { matchedData } from 'express-validator';
 
 import { productsService } from './products.service.js';
 
+import { categoriesService } from '../categories/categories.service.js';
+
 import { toProductResponse, toProductSingleResponse, toProductAdminResponse } from '../../common/dto/productResponce.dto.js';
 import { toCategoryResponse } from '../../common/dto/categoryResponse.dto.js';
 
@@ -31,9 +33,15 @@ class ProductsController {
 
     async getBySlug(req, res) {
         const { slug } = params(req);
-        const product = await productsService.getBySlug(slug);
+        const [product, categoriesTree] = await Promise.all([
+            productsService.getBySlug(slug),
+            categoriesService.getTree(req.locale),
+        ]);
 
-        return res.json({ product: toProductSingleResponse(product, req.locale) });
+        return res.json({
+            product: toProductSingleResponse(product, req.locale),
+            categories: categoriesTree.map((node) => toCategoryResponse(node, req.locale)),
+        });
     }
 
     // -- admin --
