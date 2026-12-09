@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+
 import { cartItems } from './carts.model.js';
 
 import { products } from '../products/products.model.js';
@@ -29,7 +31,11 @@ class CartsService {
 
     async getCartCount(userId) {
         const result = await cartItems.aggregate([
-            { $match: { userId } },
+            {
+                $match: {
+                    userId: new mongoose.Types.ObjectId(userId),
+                },
+            },
             {
                 $group: {
                     _id: null,
