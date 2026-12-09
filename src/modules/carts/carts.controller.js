@@ -18,6 +18,12 @@ class CartsController {
         return sendCart(req, res);
     }
 
+    async getCartCount(req, res) {
+        const count = await cartsService.getCartCount(req.user.id);
+
+        res.status(200).json({ count });
+    }
+
     async addItem(req, res) {
         const { productId, quantity } = body(req);
         await cartsService.addItem(req.user.id, productId, quantity);
