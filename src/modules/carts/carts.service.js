@@ -27,6 +27,20 @@ class CartsService {
             .map((item) => ({ quantity: item.quantity, product: productsById.get(String(item.productId)) }));
     }
 
+    async getCartCount(userId) {
+        const result = await cartItems.aggregate([
+            { $match: { userId } },
+            {
+                $group: {
+                    _id: null,
+                    count: { $sum: '$quantity' },
+                },
+            },
+        ]);
+
+        return result[0]?.count ?? 0;
+    }
+
     async addItem(userId, productId, quantity) {
         const product = await productsService.getById(productId);
         const max = Math.min(product.stock, MAX_QUANTITY);
