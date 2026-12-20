@@ -1,0 +1,14 @@
+name: CD server application
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Deploy to Render
+        env:
+          DEPLOY_URL: ${{ secrets.RENDER_SERVER_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error "$DEPLOY_URL"
