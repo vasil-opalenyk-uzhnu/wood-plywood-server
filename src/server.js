@@ -5,7 +5,7 @@ import { startFilesCleanup } from './modules/files/files.cleanup.js';
 import { mailerService } from './modules/mailer/mailer.service.js';
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.argv.includes('--host') ? '0.0.0.0' : 'localhost';
+const HOST = '0.0.0.0';
 
 const start = async () => {
     try {
