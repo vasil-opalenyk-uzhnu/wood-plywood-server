@@ -15,6 +15,8 @@ const allowedOrigins = (process.env.CLIENT_ORIGINS || process.env.CLIENT || '')
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+app.set('trust proxy', 1);
+
 app.use(cors({
     origin(origin, callback) {
         if (!origin) return callback(null, true);
