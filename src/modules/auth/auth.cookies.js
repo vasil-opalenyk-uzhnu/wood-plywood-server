@@ -5,7 +5,7 @@ export const REFRESH_COOKIE = 'refreshToken';
 const options = () => ({
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: process.env.NODE_ENV === 'production' ? 'node' : 'strict',
     path: '/api/auth',
 });
 
